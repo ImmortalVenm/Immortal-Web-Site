@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Immortal VENM – Radio, Code &amp; Local AI</title>
+  <meta name="description" content="Immortal VENM: James's workshop for SDR radio tools, home-network software and local AI projects." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2305070a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%2339ff88' font-family='Arial' font-weight='900'>V</text></svg>" />
+  <style>
+    :root {
+      --bg: #05070a;
+      --card: #10141b;
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --venom: #39ff88;
+      --venom-dim: rgba(57, 255, 136, 0.12);
+      --amber: #f5c453;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse at top, rgba(57,255,136,0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+    /* NAV */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(5, 7, 10, 0.85);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0; gap: 1rem; }
+    .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: 0.06em; font-size: 1.05rem; }
+    .logo b { color: var(--venom); }
+    nav.links { display: flex; gap: 1.25rem; font-size: 0.9rem; flex-wrap: wrap; }
+    nav.links a { color: var(--muted); }
+    nav.links a:hover { color: var(--venom); }
+
+    /* HERO */
+    .hero { padding-top: 5rem; padding-bottom: 3.5rem; }
+    .tag {
+      display: inline-block; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--venom); border: 1px solid rgba(57,255,136,0.4); border-radius: 999px;
+      padding: 0.3rem 0.8rem; margin-bottom: 1.2rem;
+    }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 1rem; }
+    .hero h1 span { color: var(--venom); text-shadow: 0 0 28px rgba(57,255,136,0.35); }
+    .hero p { color: var(--muted); max-width: 38rem; font-size: 1.05rem; margin-bottom: 1.8rem; }
+    .btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+    .btn {
+      padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
+      border: 1px solid var(--venom);
+    }
+    .btn.solid { background: var(--venom); color: #04130a; }
+    .btn.solid:hover { box-shadow: 0 0 24px rgba(57,255,136,0.45); }
+    .btn.ghost { color: var(--venom); }
+    .btn.ghost:hover { background: var(--venom-dim); }
+
+    .stats { display: flex; gap: 2.5rem; margin-top: 2.8rem; flex-wrap: wrap; }
+    .stat b { display: block; font-size: 1.6rem; color: var(--text); }
+    .stat span { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+    /* SECTIONS */
+    section.block { padding: 3.5rem 0; border-top: 1px solid var(--line); }
+    .head { margin-bottom: 1.8rem; }
+    .head h2 { font-size: 1.7rem; margin-bottom: 0.35rem; }
+    .head p { color: var(--muted); max-width: 40rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } nav.links { display: none; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: rgba(57,255,136,0.55); transform: translateY(-2px); }
+    .card .icon { font-size: 1.6rem; }
+    .card h3 { font-size: 1.1rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .chip {
+      font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+    }
+    .chip.live { color: var(--venom); border-color: rgba(57,255,136,0.45); }
+    .chip.wip { color: var(--amber); border-color: rgba(245,196,83,0.45); }
+    .card .go { font-size: 0.85rem; font-weight: 700; color: var(--venom); }
+    .card .go.off { color: var(--muted); font-weight: 500; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--line); padding: 2rem 0 2.5rem; color: var(--muted); font-size: 0.85rem; }
+    .foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .foot a { color: var(--venom); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="logo"><b>Immortalvenm</b></a>
+      <nav class="links">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="wrap hero">
+      <div class="tag">Santa Maria, CA · Workshop log</div>
+      <h1>Radio, code &amp;<br /><span>local AI.</span></h1>
+      <p>
+        I build software-defined-radio tools, home-network software and local AI projects
+        for Windows and Ubuntu. This is where they all live.
+      </p>
+      <div class="btns">
+        <a href="#projects" class="btn solid">See the projects</a>
+        <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener" class="btn ghost">GitHub ↗</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>6</b><span>Projects</span></div>
+        <div class="stat"><b>3</b><span>On GitHub</span></div>
+        <div class="stat"><b>2</b><span>Platforms: Windows &amp; Ubuntu</span></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="block" id="projects">
+      <div class="wrap">
+        <div class="head">
+          <h2>Projects</h2>
+          <p>Things I've built or am building. Green = on GitHub now, amber = in progress.</p>
+        </div>
+
+        <div class="grid">
+          <article class="card">
+            <div class="icon">📡</div>
+            <h3>RadioDeck</h3>
+            <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">RTL-SDR</span></div>
+            <p>A browser-based SDR signal monitor for Windows &amp; Ubuntu. It decodes pagers, 433 MHz sensors, aircraft (ADS-B), ships (AIS), ACARS, APRS and utility meters, plus live audio and space weather.</p>
+            <a class="go" href="https://github.com/ImmortalVenm/radiodeck" target="_blank" rel="noopener">View repo ↗</a>
+          </article>
+
+          <article class="card">
+            <div class="icon">✈️</div>
+            <h3>TRACON</h3>
+            <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">ADS-B</span></div>
+            <p>A TRACON air-traffic remake for Windows &amp; Ubuntu, driven by live ADS-B from your own SDR and real FAA data.</p>
+            <a class="go" href="https://github.com/ImmortalVenm/Tracon" target="_blank" rel="noopener">View repo ↗</a>
+          </article>
+
+          <article class="card">
+            <div class="icon">🛡️</div>
+            <h3>NetSentry</h3>
+            <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">Windows</span></div>
+            <p>An open-source, local-only network monitor and firewall for your own PC and home network: live traffic graph, per-app firewall, device discovery, speed test and threat alerts.</p>
+            <a class="go" href="https://github.com/ImmortalVenm/NetSentry" target="_blank" rel="noopener">View repo ↗</a>
+          </article>
+
+          <article class="card">
+            <div class="icon">📻</div>
+            <h3>Skywave SDR</h3>
+            <div class="chips"><span class="chip wip">In progress</span><span class="chip">SDR</span></div>
+            <p>A custom SDR receiver program for the Nooelec RTL-SDR, built to improve on SDR Console.</p>
+            <span class="go off">Coming soon</span>
+          </article>
+
+          <article class="card">
+            <div class="icon">📚</div>
+            <h3>Comic Book Vault</h3>
+            <div class="chips"><span class="chip wip">In progress</span><span class="chip">Collection app</span></div>
+            <p>My own program for cataloguing and managing a comic book collection.</p>
+            <span class="go off">Coming soon</span>
+          </article>
+
+          <article class="card">
+            <div class="icon">🤖</div>
+            <h3>Jarvis</h3>
+            <div class="chips"><span class="chip wip">In progress</span><span class="chip">Local AI</span><span class="chip">Ubuntu</span></div>
+            <p>A voice-controlled desktop HUD assistant running locally with faster-whisper, Ollama and PyQt6.</p>
+            <span class="go off">Coming soon</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="block" id="about">
+      <div class="wrap">
+        <div class="head">
+          <h2>About</h2>
+          <p>
+            I'm James: an English transplant on California's Central Coast who learns by building.
+            Radios, networks and local AI keep the workbench busy.
+            Follow along on GitHub, where the code lives.
+          </p>
+        </div>
+        <div class="btns">
+          <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener" class="btn solid">Follow on GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>© <span id="year">2026</span> Immortalvenm - immortalvenm.com</div>
+      <div>Built by hand · hosted free on <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a></div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
