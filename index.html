@@ -1,175 +1,302 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Immortal VENM – Radio, Code &amp; Local AI</title>
+  <title>Immortal VENM – Radio, Code & Local AI</title>
   <meta name="description" content="Immortal VENM: James's workshop for SDR radio tools, home-network software and local AI projects." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2305070a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%2339ff88' font-family='Arial' font-weight='900'>V</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
+    /* ===== COLOURS (dark is default, light is the toggle) ===== */
+    :root, [data-theme="dark"] {
       --bg: #05070a;
-      --card: #10141b;
+      --card: #0d1117;
+      --panel: rgba(13, 17, 23, 0.78);
       --line: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --venom: #39ff88;
       --venom-dim: rgba(57, 255, 136, 0.12);
       --amber: #f5c453;
+      --glow: 0 0 28px rgba(57, 255, 136, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f3f5f1;
+      --card: #ffffff;
+      --panel: rgba(255, 255, 255, 0.85);
+      --line: rgba(15, 23, 42, 0.14);
+      --text: #0b1210;
+      --muted: #4b5563;
+      --venom: #0a9f4f;
+      --venom-dim: rgba(10, 159, 79, 0.1);
+      --amber: #b7791f;
+      --glow: none;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse at top, rgba(57,255,136,0.08), transparent 55%),
-        var(--bg);
+      font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(ellipse at top, var(--venom-dim), transparent 55%), var(--bg);
       color: var(--text);
       line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
     }
+    .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 
-    /* NAV */
+    /* ===== BOOT SCREEN (plays once per visit; click or any key skips) ===== */
+    #boot {
+      position: fixed; inset: 0; z-index: 100; background: #020403; color: #39ff88;
+      font: 0.95rem/1.7 "JetBrains Mono", ui-monospace, Consolas, monospace;
+      padding: 2rem; display: none; cursor: pointer;
+    }
+    #boot.show { display: block; }
+    #boot.fade { opacity: 0; transition: opacity 0.4s; }
+    #boot .skip { position: absolute; bottom: 1.5rem; right: 2rem; color: #94a3b8; font-size: 0.8rem; }
+
+    /* ===== NAV (tuned like a radio) ===== */
     header {
       position: sticky; top: 0; z-index: 10;
       backdrop-filter: blur(12px);
-      background: rgba(5, 7, 10, 0.85);
+      background: var(--panel);
       border-bottom: 1px solid var(--line);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 0; gap: 1rem; }
-    .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; letter-spacing: 0.06em; font-size: 1.05rem; }
-    .logo b { color: var(--venom); }
-    nav.links { display: flex; gap: 1.25rem; font-size: 0.9rem; flex-wrap: wrap; }
-    nav.links a { color: var(--muted); }
-    nav.links a:hover { color: var(--venom); }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; gap: 1rem; }
+    .logo { font-weight: 800; letter-spacing: 0.06em; font-size: 1.05rem; color: var(--venom); }
+    nav.links { display: flex; gap: 0.4rem; font-size: 0.8rem; flex-wrap: wrap; align-items: center; }
+    nav.links a {
+      color: var(--muted); padding: 0.3rem 0.6rem; border: 1px solid transparent; border-radius: 6px;
+    }
+    nav.links a small { color: var(--venom); opacity: 0.75; margin-left: 0.35rem; }
+    nav.links a:hover, nav.links a.on { color: var(--venom); border-color: var(--line); background: var(--venom-dim); }
+    #theme {
+      background: none; border: 1px solid var(--line); color: var(--text); border-radius: 6px;
+      padding: 0.3rem 0.55rem; cursor: pointer; font-size: 0.9rem;
+    }
 
-    /* HERO */
-    .hero { padding-top: 5rem; padding-bottom: 3.5rem; }
+    /* ===== HERO with live waterfall ===== */
+    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+    #waterfall { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; }
+    [data-theme="light"] #waterfall { opacity: 0.18; }
+    .hero::after { /* fade waterfall into the page */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, var(--bg) 25%, transparent 75%), linear-gradient(0deg, var(--bg), transparent 40%);
+    }
+    .hero-in {
+      position: relative; z-index: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem;
+      padding-top: 4.5rem; padding-bottom: 3.5rem; align-items: center;
+    }
     .tag {
       display: inline-block; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
-      color: var(--venom); border: 1px solid rgba(57,255,136,0.4); border-radius: 999px;
+      color: var(--venom); border: 1px solid var(--venom); border-radius: 999px;
       padding: 0.3rem 0.8rem; margin-bottom: 1.2rem;
     }
     .hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 1rem; }
-    .hero h1 span { color: var(--venom); text-shadow: 0 0 28px rgba(57,255,136,0.35); }
-    .hero p { color: var(--muted); max-width: 38rem; font-size: 1.05rem; margin-bottom: 1.8rem; }
+    .hero h1 span { color: var(--venom); text-shadow: var(--glow); }
+    .hero p.lead { color: var(--muted); max-width: 36rem; font-size: 1.05rem; margin-bottom: 1.8rem; }
     .btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-    .btn {
-      padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem;
-      border: 1px solid var(--venom);
-    }
+    .btn { padding: 0.75rem 1.4rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; border: 1px solid var(--venom); }
     .btn.solid { background: var(--venom); color: #04130a; }
-    .btn.solid:hover { box-shadow: 0 0 24px rgba(57,255,136,0.45); }
+    .btn.solid:hover { box-shadow: 0 0 24px rgba(57, 255, 136, 0.45); }
     .btn.ghost { color: var(--venom); }
     .btn.ghost:hover { background: var(--venom-dim); }
+    .stats { display: flex; gap: 2.5rem; margin-top: 2.6rem; flex-wrap: wrap; }
+    .stat b { display: block; font-size: 1.6rem; }
+    .stat span { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-    .stats { display: flex; gap: 2.5rem; margin-top: 2.8rem; flex-wrap: wrap; }
-    .stat b { display: block; font-size: 1.6rem; color: var(--text); }
-    .stat span { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    /* ===== HUD panel ("On the bench") ===== */
+    .hud {
+      background: var(--panel); border: 1px solid var(--venom); border-radius: 14px; padding: 1.1rem 1.2rem;
+      box-shadow: inset 0 0 40px var(--venom-dim), var(--glow); position: relative;
+    }
+    .hud::before, .hud::after { /* corner brackets */
+      content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--venom);
+    }
+    .hud::before { top: -6px; left: -6px; border-right: 0; border-bottom: 0; }
+    .hud::after { bottom: -6px; right: -6px; border-left: 0; border-top: 0; }
+    .hud h3 { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--venom); margin-bottom: 0.8rem; display: flex; justify-content: space-between; }
+    .hud ul { list-style: none; display: grid; gap: 0.55rem; font-size: 0.85rem; }
+    .hud li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed var(--line); padding-bottom: 0.45rem; }
+    .hud li span:last-child { color: var(--amber); }
+    .hud .clock { font-size: 0.8rem; color: var(--muted); margin-top: 0.8rem; }
+    .blink { animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
 
-    /* SECTIONS */
+    /* ===== SECTIONS ===== */
     section.block { padding: 3.5rem 0; border-top: 1px solid var(--line); }
     .head { margin-bottom: 1.8rem; }
-    .head h2 { font-size: 1.7rem; margin-bottom: 0.35rem; }
-    .head p { color: var(--muted); max-width: 40rem; }
+    .head .freq { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--venom); }
+    .head h2 { font-size: 1.8rem; margin-bottom: 0.35rem; }
+    .head p { color: var(--muted); max-width: 42rem; }
 
+    /* ===== PROJECT "CHANNELS" ===== */
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } nav.links { display: none; } }
-
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
       padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem;
       transition: border-color 0.2s, transform 0.2s;
     }
-    .card:hover { border-color: rgba(57,255,136,0.55); transform: translateY(-2px); }
+    .card:hover { border-color: var(--venom); transform: translateY(-2px); }
+    .card .top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.12em; }
     .card .icon { font-size: 1.6rem; }
-    .card h3 { font-size: 1.1rem; }
+    .card h3 { font-size: 1.15rem; }
     .card p { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .card .shot { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+    .meter { display: flex; gap: 3px; align-items: flex-end; height: 16px; }
+    .meter i { width: 5px; background: var(--line); border-radius: 1px; }
+    .meter i:nth-child(1) { height: 20%; } .meter i:nth-child(2) { height: 40%; } .meter i:nth-child(3) { height: 60%; }
+    .meter i:nth-child(4) { height: 80%; } .meter i:nth-child(5) { height: 100%; }
+    .meter i.on { background: var(--venom); }
+    .card.wip .meter i.on { background: var(--amber); }
     .chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .chip {
-      font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
-      padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
-    }
-    .chip.live { color: var(--venom); border-color: rgba(57,255,136,0.45); }
-    .chip.wip { color: var(--amber); border-color: rgba(245,196,83,0.45); }
+    .chip { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .chip.live { color: var(--venom); border-color: var(--venom); }
+    .chip.wip { color: var(--amber); border-color: var(--amber); }
+    .gh { font-size: 0.75rem; color: var(--muted); min-height: 1.2em; }
     .card .go { font-size: 0.85rem; font-weight: 700; color: var(--venom); }
     .card .go.off { color: var(--muted); font-weight: 500; }
 
-    /* FOOTER */
+    /* ===== WORKSHOP LOG ===== */
+    .log { list-style: none; border-left: 2px solid var(--line); margin-left: 0.4rem; }
+    .log li { position: relative; padding: 0 0 1.6rem 1.6rem; }
+    .log li::before {
+      content: ""; position: absolute; left: -7px; top: 0.45rem; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--venom);
+    }
+    .log time { font-size: 0.78rem; color: var(--venom); letter-spacing: 0.1em; }
+    .log h3 { font-size: 1.05rem; margin: 0.1rem 0 0.2rem; }
+    .log p { color: var(--muted); font-size: 0.92rem; max-width: 44rem; }
+
+    /* ===== FOOTER ===== */
     footer { border-top: 1px solid var(--line); padding: 2rem 0 2.5rem; color: var(--muted); font-size: 0.85rem; }
     .foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
     .foot a { color: var(--venom); }
+
+    /* ===== PHONES & TABLETS ===== */
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-in { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      nav.links a small { display: none; }
+      nav.links a.hide-sm { display: none; }
+      .logo { font-size: 0.9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .blink { animation: none; }
+      .card { transition: none; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- BOOT SCREEN: text is typed out by the script at the bottom -->
+  <div id="boot" class="mono" aria-hidden="true"><pre id="boot-text"></pre><div class="skip">click or press any key to skip</div></div>
+
   <header>
     <div class="wrap nav">
-      <a href="#top" class="logo"><b>Immortalvenm</b></a>
-      <nav class="links">
-        <a href="#projects">Projects</a>
-        <a href="#about">About</a>
-        <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="#top" class="logo mono">IMMORTALVENM</a>
+      <nav class="links mono">
+        <a href="#projects">PROJECTS<small>101.1</small></a>
+        <a href="#log">LOG<small>146.5</small></a>
+        <a href="#about" class="hide-sm">ABOUT<small>88.5</small></a>
+        <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener" class="hide-sm">GITHUB ↗</a>
+        <button id="theme" type="button" aria-label="Switch light or dark mode">☀️</button>
       </nav>
     </div>
   </header>
 
   <main id="top">
-    <!-- HERO -->
-    <section class="wrap hero">
-      <div class="tag">Santa Maria, CA · Workshop log</div>
-      <h1>Radio, code &amp;<br /><span>local AI.</span></h1>
-      <p>
-        I build software-defined-radio tools, home-network software and local AI projects
-        for Windows and Ubuntu. This is where they all live.
-      </p>
-      <div class="btns">
-        <a href="#projects" class="btn solid">See the projects</a>
-        <a href="https://github.com/ImmortalVenm" target="_blank" rel="noopener" class="btn ghost">GitHub ↗</a>
-      </div>
-      <div class="stats">
-        <div class="stat"><b>6</b><span>Projects</span></div>
-        <div class="stat"><b>3</b><span>On GitHub</span></div>
-        <div class="stat"><b>2</b><span>Platforms: Windows &amp; Ubuntu</span></div>
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <canvas id="waterfall" aria-hidden="true"></canvas>
+      <div class="wrap hero-in">
+        <div>
+          <div class="tag mono">Santa Maria, CA · Workshop log</div>
+          <h1>Radio, code &amp;<br><span>local AI.</span></h1>
+          <p class="lead">
+            I build software-defined-radio tools, home-network software and local AI projects
+            for Windows and Ubuntu. This is where they all live.
+          </p>
+          <div class="btns">
+            <a href="#projects" class="btn solid">See the projects</a>
+            <a href="#log" class="btn ghost">Read the log</a>
+          </div>
+          <div class="stats mono">
+            <div class="stat"><b id="n-projects">6</b><span>Projects</span></div>
+            <div class="stat"><b id="n-live">3</b><span>On GitHub</span></div>
+            <div class="stat"><b>2</b><span>Platforms</span></div>
+          </div>
+        </div>
+
+        <!-- HUD: edit this list when you start or finish something -->
+        <aside class="hud mono" aria-label="Currently on the bench">
+          <h3><span>ON THE BENCH</span><span class="blink">● REC</span></h3>
+          <ul>
+            <li><span>🤖 Jarvis</span><span>in progress</span></li>
+            <li><span>📻 Skywave SDR</span><span>in progress</span></li>
+            <li><span>📚 Comic Book Vault</span><span>in progress</span></li>
+          </ul>
+          <div class="clock">WORKSHOP TIME <span id="clock">--:--</span> PT</div>
+        </aside>
       </div>
     </section>
 
-    <!-- PROJECTS -->
+    <!-- ===== PROJECTS ===== -->
     <section class="block" id="projects">
       <div class="wrap">
         <div class="head">
+          <div class="freq mono">CH 101.1 MHz</div>
           <h2>Projects</h2>
-          <p>Things I've built or am building. Green = on GitHub now, amber = in progress.</p>
+          <p>Things I've built or am building. Green = on GitHub now, amber = in progress.
+             The signal bars show how recently each repo was updated.</p>
         </div>
 
+        <!--
+          HOW TO ADD A PROJECT: copy one <article> block and change the text.
+          - For a project on GitHub, keep class="card" and set data-repo to the repo name.
+          - For one in progress, use class="card wip" and leave data-repo out.
+          - Optional screenshot: add <img class="shot" src="images/name.png" alt="..."> under the <h3>.
+        -->
         <div class="grid">
-          <article class="card">
+          <article class="card" data-repo="radiodeck">
+            <div class="top mono"><span>CH 01</span><span class="meter"><i></i><i></i><i></i><i></i><i></i></span></div>
             <div class="icon">📡</div>
             <h3>RadioDeck</h3>
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">RTL-SDR</span></div>
             <p>A browser-based SDR signal monitor for Windows &amp; Ubuntu. It decodes pagers, 433 MHz sensors, aircraft (ADS-B), ships (AIS), ACARS, APRS and utility meters, plus live audio and space weather.</p>
+            <div class="gh mono"></div>
             <a class="go" href="https://github.com/ImmortalVenm/radiodeck" target="_blank" rel="noopener">View repo ↗</a>
           </article>
 
-          <article class="card">
+          <article class="card" data-repo="Tracon">
+            <div class="top mono"><span>CH 02</span><span class="meter"><i></i><i></i><i></i><i></i><i></i></span></div>
             <div class="icon">✈️</div>
             <h3>TRACON</h3>
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">ADS-B</span></div>
             <p>A TRACON air-traffic remake for Windows &amp; Ubuntu, driven by live ADS-B from your own SDR and real FAA data.</p>
+            <div class="gh mono"></div>
             <a class="go" href="https://github.com/ImmortalVenm/Tracon" target="_blank" rel="noopener">View repo ↗</a>
           </article>
 
-          <article class="card">
+          <article class="card" data-repo="NetSentry">
+            <div class="top mono"><span>CH 03</span><span class="meter"><i></i><i></i><i></i><i></i><i></i></span></div>
             <div class="icon">🛡️</div>
             <h3>NetSentry</h3>
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">Windows</span></div>
             <p>An open-source, local-only network monitor and firewall for your own PC and home network: live traffic graph, per-app firewall, device discovery, speed test and threat alerts.</p>
+            <div class="gh mono"></div>
             <a class="go" href="https://github.com/ImmortalVenm/NetSentry" target="_blank" rel="noopener">View repo ↗</a>
           </article>
 
-          <article class="card">
+          <article class="card wip">
+            <div class="top mono"><span>CH 04</span><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
             <div class="icon">📻</div>
             <h3>Skywave SDR</h3>
             <div class="chips"><span class="chip wip">In progress</span><span class="chip">SDR</span></div>
@@ -177,7 +304,8 @@
             <span class="go off">Coming soon</span>
           </article>
 
-          <article class="card">
+          <article class="card wip">
+            <div class="top mono"><span>CH 05</span><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
             <div class="icon">📚</div>
             <h3>Comic Book Vault</h3>
             <div class="chips"><span class="chip wip">In progress</span><span class="chip">Collection app</span></div>
@@ -185,7 +313,8 @@
             <span class="go off">Coming soon</span>
           </article>
 
-          <article class="card">
+          <article class="card wip">
+            <div class="top mono"><span>CH 06</span><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></div>
             <div class="icon">🤖</div>
             <h3>Jarvis</h3>
             <div class="chips"><span class="chip wip">In progress</span><span class="chip">Local AI</span><span class="chip">Ubuntu</span></div>
@@ -196,10 +325,49 @@
       </div>
     </section>
 
-    <!-- ABOUT -->
+    <!-- ===== WORKSHOP LOG ===== -->
+    <section class="block" id="log">
+      <div class="wrap">
+        <div class="head">
+          <div class="freq mono">CH 146.5 MHz</div>
+          <h2>Workshop log</h2>
+          <p>Short notes from the bench, newest first.</p>
+        </div>
+
+        <!--
+          HOW TO ADD A LOG ENTRY: copy one <li> ... </li> block, paste it at the TOP of the list,
+          then change the date, title and text. Rewrite these starter entries in your own words.
+        -->
+        <ol class="log">
+          <li>
+            <time class="mono" datetime="2026-12-12">2026-12-12</time>
+            <h3>New look for the site</h3>
+            <p>Gave immortalvenm.com a radio-console makeover: a live waterfall, projects as channels, this log and a light mode.</p>
+          </li>
+          <li>
+            <time class="mono" datetime="2026-12-10">2026-12-10</time>
+            <h3>TRACON update</h3>
+            <p>Pushed new work to TRACON on GitHub.</p>
+          </li>
+          <li>
+            <time class="mono" datetime="2026-12-06">2026-12-06</time>
+            <h3>RadioDeck update</h3>
+            <p>Pushed new work to RadioDeck on GitHub.</p>
+          </li>
+          <li>
+            <time class="mono" datetime="2026-11-27">2026-11-27</time>
+            <h3>NetSentry update</h3>
+            <p>Pushed new work to NetSentry on GitHub.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
     <section class="block" id="about">
       <div class="wrap">
         <div class="head">
+          <div class="freq mono">CH 88.5 MHz</div>
           <h2>About</h2>
           <p>
             I'm James: an English transplant on California's Central Coast who learns by building.
@@ -222,7 +390,131 @@
   </footer>
 
   <script>
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---------- year ---------- */
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    /* ---------- stats count themselves from the cards ---------- */
+    document.getElementById("n-projects").textContent = document.querySelectorAll(".card").length;
+    document.getElementById("n-live").textContent = document.querySelectorAll(".card[data-repo]").length;
+
+    /* ---------- light / dark toggle (remembered) ---------- */
+    const root = document.documentElement, themeBtn = document.getElementById("theme");
+    function setTheme(t) {
+      root.dataset.theme = t;
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem("theme", t); } catch (e) {}
+    }
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    setTheme(saved || "dark");
+    themeBtn.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+    /* ---------- workshop clock (Santa Maria = Pacific time) ---------- */
+    const clock = document.getElementById("clock");
+    function tick() {
+      clock.textContent = new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+    tick(); setInterval(tick, 15000);
+
+    /* ---------- boot screen: once per visit ---------- */
+    (function boot() {
+      let seen = false;
+      try { seen = sessionStorage.getItem("booted"); sessionStorage.setItem("booted", "1"); } catch (e) {}
+      if (seen || calm) return;
+      const box = document.getElementById("boot"), out = document.getElementById("boot-text");
+      const lines = [
+        "VENM-OS v2.0  //  workshop terminal",
+        "> tuning receiver ........ OK",
+        "> loading projects ....... " + document.querySelectorAll(".card").length + " found",
+        "> linking github ......... OK",
+        "> welcome to the workshop_"
+      ];
+      box.classList.add("show");
+      let i = 0, done = false;
+      function finish() {
+        if (done) return; done = true;
+        box.classList.add("fade");
+        setTimeout(() => box.remove(), 400);
+      }
+      function next() {
+        if (done) return;
+        if (i < lines.length) { out.textContent += lines[i++] + "\n"; setTimeout(next, 280); }
+        else setTimeout(finish, 500);
+      }
+      box.addEventListener("click", finish);
+      window.addEventListener("keydown", finish, { once: true });
+      next();
+    })();
+
+    /* ---------- nav highlights the section you are reading ---------- */
+    const navLinks = [...document.querySelectorAll('nav.links a[href^="#"]')];
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["projects", "log", "about"].forEach(id => spy.observe(document.getElementById(id)));
+
+    /* ---------- live GitHub info on each "on GitHub" card ---------- */
+    function ago(dateStr) {
+      const days = Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+      return { days, text: days <= 0 ? "today" : days === 1 ? "yesterday" : days + " days ago" };
+    }
+    document.querySelectorAll(".card[data-repo]").forEach(card => {
+      const out = card.querySelector(".gh"), bars = card.querySelectorAll(".meter i");
+      fetch("https://api.github.com/repos/ImmortalVenm/" + card.dataset.repo)
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(repo => {
+          const a = ago(repo.pushed_at);
+          out.textContent = (repo.stargazers_count ? "★ " + repo.stargazers_count + " · " : "") + "updated " + a.text;
+          const lit = a.days < 7 ? 5 : a.days < 30 ? 4 : a.days < 90 ? 3 : 2;
+          bars.forEach((b, n) => b.classList.toggle("on", n < lit));
+        })
+        .catch(() => { bars.forEach((b, n) => b.classList.toggle("on", n < 3)); });
+    });
+
+    /* ---------- SDR waterfall behind the hero ---------- */
+    (function waterfall() {
+      const c = document.getElementById("waterfall"), g = c.getContext("2d");
+      const signals = [0.58, 0.66, 0.74, 0.83, 0.91]; // where the "stations" sit across the band
+      let w, h, row;
+      function size() {
+        w = c.width = Math.ceil(c.offsetWidth / 3);   // low-res on purpose: cheap + retro
+        h = c.height = Math.ceil(c.offsetHeight / 3);
+        row = g.createImageData(w, 1);
+        for (let y = 0; y < h; y++) drawRow(y);
+      }
+      function colour(v) { // dark -> green -> yellow
+        v = Math.max(0, Math.min(1, v));
+        return [Math.floor(255 * Math.max(0, v - 0.6) * 2.5), Math.floor(255 * Math.min(1, v * 1.4)), Math.floor(80 * v)];
+      }
+      function drawRow(y) {
+        const t = performance.now() / 1000;
+        for (let x = 0; x < w; x++) {
+          let v = Math.random() * 0.25;
+          const f = x / w;
+          signals.forEach((s, k) => {
+            const on = Math.sin(t * (0.6 + k * 0.37) + k) > -0.3;
+            if (on) v += Math.exp(-Math.pow((f - s) * 140, 2)) * (0.7 + Math.random() * 0.3);
+          });
+          const [r, gg, b] = colour(v), i = x * 4;
+          row.data[i] = r; row.data[i + 1] = gg; row.data[i + 2] = b; row.data[i + 3] = 255;
+        }
+        g.putImageData(row, 0, y);
+      }
+      function step() {
+        if (!document.hidden) {
+          g.drawImage(c, 0, 0, w, h - 1, 0, 1, w, h - 1); // scroll down 1px
+          drawRow(0);
+        }
+        setTimeout(() => requestAnimationFrame(step), 60);
+      }
+      size();
+      window.addEventListener("resize", size);
+      if (!calm) step();
+    })();
   </script>
 </body>
 </html>
