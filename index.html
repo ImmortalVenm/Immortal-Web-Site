@@ -7,6 +7,11 @@
   <meta name="description" content="Immortal VENM: James's workshop for SDR radio tools, guitar apps, home-network software and local AI projects." />
   <meta property="og:title" content="Immortal VENM – Radio, Code &amp; Local AI" />
   <meta property="og:description" content="SDR radio tools, guitar apps, home-network software and local AI projects." />
+  <meta property="og:image" content="https://immortalvenm.com/preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:url" content="https://immortalvenm.com/" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2305070a'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%2339ff88' font-family='Arial' font-weight='900'>V</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -160,6 +165,10 @@
     .card h3 { font-size: 1.2rem; display: flex; align-items: center; gap: 0.6rem; }
     .card h3 .icon { color: var(--venom); }
     .card.wip h3 .icon { color: var(--amber); }
+    .card .shot { aspect-ratio: 1040 / 609; object-fit: cover; }
+    .card .shot.soon { display: grid; place-items: center; color: var(--amber);
+      background: repeating-linear-gradient(0deg, transparent 0 7px, var(--line) 7px 8px), var(--bg); }
+    .card .soon .icon { width: 56px; height: 56px; stroke-width: 1.25; }
     .card p { color: var(--muted); font-size: 1rem; line-height: 1.55; flex: 1; }
     .card .shot { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
     .meter { display: flex; gap: 3px; align-items: flex-end; height: 16px; }
@@ -334,6 +343,7 @@
           <article class="card" data-repo="radiodeck">
             <div class="top mono"><span>CH 03</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-tower"/></svg>RadioDeck</h3>
+            <img class="shot" src="radiodeck.webp" width="1040" height="609" loading="lazy" alt="RadioDeck's sensors page, showing temperature, wind and rain charts" />
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">RTL-SDR</span></div>
             <p>A browser-based SDR signal monitor for Windows &amp; Ubuntu. It decodes pagers, 433 MHz sensors, aircraft (ADS-B), ships (AIS), ACARS, APRS and utility meters, plus weather alerts, live audio and space weather. Works with remote SDRs too.</p>
             <div class="gh mono"></div>
@@ -343,6 +353,7 @@
           <article class="card" data-repo="Tracon">
             <div class="top mono"><span>CH 04</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg>TRACON</h3>
+            <img class="shot" src="tracon.webp" width="1040" height="609" loading="lazy" alt="TRACON radar scope with aircraft over the Central Coast" />
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">ADS-B</span></div>
             <p>A TRACON air-traffic remake for Windows &amp; Ubuntu, driven by live ADS-B from your own SDR and real FAA data.</p>
             <div class="gh mono"></div>
@@ -352,6 +363,7 @@
           <article class="card" data-repo="NetSentry">
             <div class="top mono"><span>CH 05</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>NetSentry</h3>
+            <img class="shot" src="netsentry.webp" width="1040" height="609" loading="lazy" alt="NetSentry's graph of download and upload traffic" />
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">Windows</span></div>
             <p>An open-source, local-only network monitor and firewall for your own PC and home network: live traffic graph, per-app firewall, device discovery, speed test and threat alerts.</p>
             <div class="gh mono"></div>
@@ -361,6 +373,7 @@
           <article class="card" data-repo="SDR">
             <div class="top mono"><span>CH 06</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-radio"/></svg>Skywave SDR</h3>
+            <img class="shot" src="skywave.webp" width="1040" height="609" loading="lazy" alt="Skywave SDR showing an FM station on the spectrum and waterfall" />
             <div class="chips"><span class="chip live">On GitHub</span><span class="chip">Python</span><span class="chip">RTL-SDR</span></div>
             <p>A desktop RTL-SDR receiver for Windows &amp; Linux: spectrum and waterfall, a fast parallel scanner, FM stereo with RDS, AM, SSB and CW, up to 8 VFOs, HF via direct sampling, NOAA weather alerts, a D-STAR decoder and an APRS map.</p>
             <div class="gh mono"></div>
@@ -370,6 +383,7 @@
           <article class="card wip">
             <div class="top mono"><span>CH 07</span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Comic Book Vault</h3>
+            <div class="shot soon" aria-hidden="true"><svg class="icon"><use href="#i-book"/></svg></div>
             <div class="chips"><span class="chip wip">In progress</span><span class="chip">Collection app</span></div>
             <p>My own program for cataloguing and managing a comic book collection.</p>
             <span class="go off">Coming soon</span>
@@ -378,6 +392,7 @@
           <article class="card wip">
             <div class="top mono"><span>CH 08</span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg>Jarvis</h3>
+            <div class="shot soon" aria-hidden="true"><svg class="icon"><use href="#i-mic"/></svg></div>
             <div class="chips"><span class="chip wip">In progress</span><span class="chip">Local AI</span><span class="chip">Ubuntu</span></div>
             <p>A voice-controlled desktop HUD assistant running locally with faster-whisper, Ollama and PyQt6.</p>
             <span class="go off">Coming soon</span>
@@ -400,6 +415,11 @@
           then change the date, title and text. Rewrite these starter entries in your own words.
         -->
         <ol class="log">
+          <li>
+            <time class="mono" datetime="2027-01-01">2027-01-01</time>
+            <h3>Site refresh</h3>
+            <p>Every project card now matches, with pictures of the apps. Woodshed and FretForge Studio both have a Play it now button.</p>
+          </li>
           <li>
             <time class="mono" datetime="2026-12-30">2026-12-30</time>
             <h3>FretForge Studio is live</h3>
