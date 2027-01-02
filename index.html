@@ -55,7 +55,7 @@
     }
     .mono { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
     a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.25rem; }
 
     /* ===== BOOT SCREEN (plays once per visit; click or any key skips) ===== */
     #boot {
@@ -149,7 +149,7 @@
     .head p { color: var(--muted); max-width: 42rem; }
 
     /* ===== PROJECT "CHANNELS" ===== */
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
       padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem;
@@ -176,11 +176,6 @@
     .card .go { font-size: 0.95rem; font-weight: 700; color: var(--venom); display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
     .card a.go:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-    /* first card: the app people can use right now */
-    .card.feature { grid-column: span 2; border-color: var(--venom); background: linear-gradient(var(--venom-dim), var(--venom-dim)), var(--card); }
-    .feature h3 { font-size: 1.6rem; }
-    .feature-in { display: flex; flex-direction: column; gap: 1rem; flex: 1; }
-    .feature-text { flex: 1; display: flex; flex-direction: column; gap: 0.7rem; }
     .card .btns { align-items: center; gap: 0.5rem 1.2rem; }
     .card .go.off { color: var(--muted); font-weight: 500; }
 
@@ -202,8 +197,10 @@
     .foot > div { display: flex; align-items: center; flex-wrap: wrap; gap: 0 0.9rem; }
 
     /* ===== PHONES & TABLETS ===== */
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
       .hero-in { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
@@ -213,7 +210,6 @@
       .grid { grid-template-columns: 1fr; }
       nav.links a.hide-sm { display: none; }
       .logo { font-size: 0.9rem; }
-      .card.feature { grid-column: auto; }
     }
     @media (max-width: 360px) {
       .nav { gap: 0.5rem; }
@@ -313,27 +309,22 @@
           - For one in progress, use class="card wip" and leave data-repo out.
           - Optional screenshot: add <img class="shot" src="name.webp" alt="..."> under the <h3>.
           - Icons: change the name in <use href="#i-radio"/>. The names are listed near the top of the page.
-          - The first card (class "feature") is double width. Use it for the app you want people to try first.
         -->
         <div class="grid">
-          <article class="card feature" data-repo="fretforge-guitar">
+          <article class="card" data-repo="fretforge-guitar">
             <div class="top mono"><span>CH 01</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
-            <div class="feature-in">
-              <img class="shot" src="fretforge.webp" width="1320" height="544" alt="FretForge Studio's amp screen, with glowing tubes, amp choices and tone knobs" />
-              <div class="feature-text">
-                <h3><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>FretForge Studio</h3>
-                <div class="chips"><span class="chip live">Live now</span><span class="chip">TypeScript</span><span class="chip">Cloudflare</span></div>
-                <p>An electric guitar studio that runs in the browser: recorded guitar notes through a virtual tube amp, scales and riffs on a playable fretboard, a tuner, a metronome with backing tracks and a WAV recorder.</p>
-                <div class="gh mono"></div>
-                <div class="btns"><a class="btn solid" href="https://fretforge.immortalvenm.workers.dev" target="_blank" rel="noopener" aria-label="Play it now: FretForge Studio">Play it now ↗</a><a class="go" href="https://github.com/ImmortalVenm/fretforge-guitar" target="_blank" rel="noopener" aria-label="View repo: FretForge Studio on GitHub">View repo ↗</a></div>
-              </div>
-            </div>
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>FretForge Studio</h3>
+            <img class="shot" src="fretforge.webp" width="1040" height="609" alt="FretForge Studio's amp screen, with glowing tubes, amp choices and tone knobs" />
+            <div class="chips"><span class="chip live">Live now</span><span class="chip">TypeScript</span><span class="chip">Cloudflare</span></div>
+            <p>An electric guitar studio that runs in the browser: recorded guitar notes through a virtual tube amp, scales and riffs on a playable fretboard, a tuner, a metronome with backing tracks and a WAV recorder.</p>
+            <div class="gh mono"></div>
+            <div class="btns"><a class="btn solid" href="https://fretforge.immortalvenm.workers.dev" target="_blank" rel="noopener" aria-label="Play it now: FretForge Studio">Play it now ↗</a><a class="go" href="https://github.com/ImmortalVenm/fretforge-guitar" target="_blank" rel="noopener" aria-label="View repo: FretForge Studio on GitHub">View repo ↗</a></div>
           </article>
 
           <article class="card" data-repo="woodshed">
             <div class="top mono"><span>CH 02</span><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
             <h3><svg class="icon" aria-hidden="true"><use href="#i-guitar"/></svg>Woodshed</h3>
-            <img class="shot" src="woodshed.webp" width="800" height="469" alt="Woodshed's artwork: a horned skeleton playing a spiked guitar under a red moon" />
+            <img class="shot" src="woodshed.webp" width="1040" height="609" alt="Woodshed's artwork: a horned skeleton playing a spiked guitar under a red moon" />
             <div class="chips"><span class="chip live">Live now</span><span class="chip">JavaScript</span><span class="chip">Cloudflare</span></div>
             <p>A guitar practice app that runs in the browser: scrolling tabs, chord charts, a jam mode, 30 lessons with scoring, scales, a tuner, a metronome and an amp.</p>
             <div class="gh mono"></div>
